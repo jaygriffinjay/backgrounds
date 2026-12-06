@@ -1,6 +1,8 @@
 import { type Canvas, mergeCanvases, toPixels } from "./attractor";
 import type { Recipe } from "./recipe";
 import type { RenderMessage, RenderRequest } from "./render.worker";
+// inlined into the page, so the whole app can be one HTML file
+import RenderWorker from "./render.worker?worker&inline";
 
 /** Every picture is drawn as this many shards, each by its own worker, so it draws about this many times faster.
  * It's fixed, not "however many cores there are", so a recipe draws the same picture on any machine. */
@@ -31,10 +33,7 @@ export function startRender(
   onProgress?: (progress: number) => void,
 ): Render {
   const { recipe, width, height, iterations, live } = options;
-  const workers = Array.from(
-    { length: SHARDS },
-    () => new Worker(new URL("./render.worker.ts", import.meta.url), { type: "module" }),
-  );
+  const workers = Array.from({ length: SHARDS }, () => new RenderWorker());
   const latest: (Float32Array | undefined)[] = Array(SHARDS).fill(undefined);
   const progress: number[] = Array(SHARDS).fill(0);
   let finishedCount = 0;

@@ -17,9 +17,10 @@ bun dev
 Open http://localhost:3200. It needs WebGPU for Play and for fast saves; without it, stills are drawn on the
 processor.
 
-It's a static site: there is no server. `bun run build` makes the `dist/` folder, which can be hosted anywhere
-(Vercel, Cloudflare Pages, GitHub Pages, any file host). Everything is drawn on the visitor's own graphics card,
-and the library is kept in their browser.
+It's a static app: there is no server. `bun run build` makes one file, `dist/index.html` (about 900 KB, 370 KB
+gzipped), with the code, styles, fonts and drawing worker all inside it. Put it on any host, such as an R2 bucket,
+under any name or path; it works from wherever it is served (it needs https for WebGPU). Everything is drawn on the
+visitor's own graphics card, and the library is kept in their browser.
 
 ## Using it
 
