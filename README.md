@@ -1,5 +1,7 @@
 # Backgrounds
 
+![A 3×3 mosaic of backgrounds, each from a different simulation](docs/mosaic.jpg)
+
 Makes backgrounds from a simulation. A chaotic system (an attractor map, a 3D flow like Lorenz, or a swirling flow
 field) is drawn as light on the graphics card, with a backdrop
 under it and optional words over it. Press Play and the numbers behind the picture drift, so the shape morphs;
