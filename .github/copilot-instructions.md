@@ -2,13 +2,13 @@ You are an AI assistant helping build a modern client-side web app. Follow these
 
 ## Stack
 
-- **Runtime and tooling**: Bun (package manager, scripts, the API server), Vite 8, TypeScript 7 (`tsc` is the native compiler)
+- **Runtime and tooling**: Bun (package manager, scripts), Vite 8, TypeScript 7 (`tsc` is the native compiler)
 - **UI**: React 19, TanStack Router (file-based, `src/routes/`)
 - **Styling**: Tailwind CSS v4 (`@theme inline` config in `src/styles/globals.css`), CSS modules
 - **Components**: shadcn/ui (Base UI, `base-rhea` style) + custom typography components
 - **Theming**: One theme, defined in `:root` in globals.css. The app is dark-toned (navy + blue), but there are no light/dark modes and no theme switcher.
 - **Colors**: oklch or hex, single palette of CSS variables in `:root`
-- **API**: tRPC 11 on a small Bun server (`server/`), TanStack Query on the client, Zod 4 for every input
+- **Data**: no server. Everything runs in the browser and the library is kept in IndexedDB (`src/lib/library.ts`). TanStack Query on the client, Zod 4 for anything parsed from outside (saved looks, imported files)
 - **Tests**: Vitest (jsdom, Testing Library)
 - **Lint and format**: Biome
 - **Utilities**: `cn()` from `@/lib/utils` (clsx + tailwind-merge)
@@ -19,7 +19,7 @@ You are an AI assistant helping build a modern client-side web app. Follow these
 2. **No inline styling in JSX.** No `style={{}}` and no Tailwind class strings in `className`; styles live in a co-located CSS module (see `.github/instructions/`). Exceptions: shadcn files in `src/components/ui/` keep their Tailwind classes inline, and `style` may set CSS custom properties to pass a runtime value (from data or measurement) to the module, which does the styling with `var()`.
 3. **Use `cn()` for all dynamic class logic.** Never concatenate class strings manually.
 4. **All components accept `className`.** Callers override defaults by passing a class from their own CSS module.
-5. **This is a client-side app.** No server components and no `"use client"`. Server code lives only in `server/`, and the client reaches it only through tRPC.
+5. **This is a client-side app.** No server components and no `"use client"`. There is no backend: the app is static files, so it can be hosted anywhere.
 6. **Use the typography system for text.** Use `<H1>`, `<Paragraph>`, `<Bold>`, etc. from `@/components/typography` instead of raw text tags.
 7. **Links use TanStack Router's `<Link>` directly**, styled with a CSS module class. For a standard inline text link, `@apply link;` (utility in `src/styles/link.css`).
 8. **Fonts are CSS variables, not Tailwind classes.** Set them in the CSS module with `font-family: var(--font-name);`. The variables are defined in `globals.css`. Code (`pre`, `code`, `kbd`) already uses the mono font via `--font-mono`.
@@ -28,14 +28,13 @@ You are an AI assistant helping build a modern client-side web app. Follow these
 11. **Restyle shadcn components in their own file.** To change how a shadcn component looks app-wide, edit its Tailwind classes directly in `src/components/ui/<name>.tsx`. Don't add global CSS overrides that target `[data-slot=...]`, and don't wrap it just to restyle. (Re-adding a component with `--overwrite` discards these edits.) Focusable components use `focus-visible:focus-ring` (utility in `src/styles/focus.css`) instead of shadcn's default halo.
 12. **Adding a shadcn component:** `bunx --bun shadcn@latest add <name>`, then check the generated file. The CLI doesn't install its dependencies, and it may write a wrong `cn` import (it must be `@/lib/utils`).
 13. **Don't escape apostrophes or quotes in JSX text.** Write `doesn't`, never `doesn&apos;t` (or `&quot;`, `&#39;`). It isn't needed and makes the text harder to read and edit.
-14. **The API is tRPC, and every input is a Zod schema.** See `.github/instructions/server.instructions.md`.
+14. **No backend.** Don't add a server, API routes or secrets. Anything that must persist goes in the browser (`src/lib/library.ts`) or is downloaded.
 
 ## File Structure
 
 ```
-server/             # Bun server: index.ts (entry), config.ts (port), trpc.ts, router.ts
 src/
-  main.tsx          # Router, Query and tRPC providers
+  main.tsx          # Router and Query providers
   routes/           # Pages (TanStack Router, file-based); __root.tsx is the shell
                     # routeTree.gen.ts is generated; never edit it
   components/
@@ -44,13 +43,15 @@ src/
     ui/             # shadcn components (direct imports, no barrel)
   lib/
     utils.ts        # cn() utility
-    trpc.ts         # tRPC + TanStack Query client
+    query.ts        # the TanStack Query client
+    library.ts      # the picture library (IndexedDB)
+    sim/            # the simulation: formulas, GPU and CPU drawing
   styles/           # globals.css (theme, base styles), link.css, focus.css
 ```
 
 ## Commands
 
-- `bun dev`: Vite and the tRPC server together (Vite proxies `/trpc` to the server)
+- `bun dev`: the Vite dev server
 - `bun run test` (Vitest, watch) or `bun run test:run`. A plain `bun test` is Bun's own runner, not Vitest.
 - `bun run check` / `bun run fix`: Biome lint and format (the Stop hook already does this; run by hand only for a one-off)
 - `bun run build`: typecheck, then production build

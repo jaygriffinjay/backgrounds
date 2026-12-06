@@ -25,15 +25,37 @@
   @apply aspect-video w-full object-cover;
 }
 
-/* appears when the mouse is over the picture */
-.remove {
-  @apply absolute top-1 right-1 grid size-7 place-items-center rounded-md bg-black/60 text-white/80 opacity-0 transition-opacity hover:text-red-300 focus-visible:opacity-100;
+/* the import button and what it did */
+.tools {
+  @apply mb-3 flex flex-wrap items-center gap-2;
 }
 
-.item:hover .remove {
+.import {
+  @apply border-input hover:bg-accent focus-visible:focus-ring inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs;
+}
+
+.import svg {
+  @apply size-3.5;
+}
+
+/* the real file input stays out of sight; the button above opens it */
+.file {
+  @apply sr-only;
+}
+
+/* download and delete, over the corner when the mouse is on the picture */
+.actions {
+  @apply absolute top-1 right-1 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100;
+}
+
+.item:hover .actions {
   @apply opacity-100;
 }
 
-.remove svg {
+.action {
+  @apply grid size-7 place-items-center rounded-md bg-black/60 text-white/80 hover:text-white;
+}
+
+.action svg {
   @apply size-4;
 }

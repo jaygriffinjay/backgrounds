@@ -1,1 +1,0 @@
-../../.github/instructions/server.instructions.md

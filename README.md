@@ -15,7 +15,11 @@ bun dev
 ```
 
 Open http://localhost:3200. It needs WebGPU for Play and for fast saves; without it, stills are drawn on the
-processor. Saving a picture to the library needs [ImageMagick](https://imagemagick.org) (`magick`) for the previews.
+processor.
+
+It's a static site: there is no server. `bun run build` makes the `dist/` folder, which can be hosted anywhere
+(Vercel, Cloudflare Pages, GitHub Pages, any file host). Everything is drawn on the visitor's own graphics card,
+and the library is kept in their browser.
 
 ## Using it
 
@@ -35,7 +39,8 @@ processor. Saving a picture to the library needs [ImageMagick](https://imagemagi
   processor as the fallback. `drift.ts` is the wandering of the four numbers while playing.
 - `src/lib/compose.ts` puts a saved picture together: backdrop, the simulation's light screened over it, then the words.
   The live view uses the same text drawing, and CSS draws the same backdrop and blend.
-- `art/` is the library: `<id>.png` and `<id>.preview.jpg` (the id is the first 16 hex of the file's sha256, which will
-  be its name in R2) and `manifest.json`. They stay on your machine and are not committed.
+- The library is kept in the browser (IndexedDB, `src/lib/library.ts`): the full PNG, a small preview and the look.
+  Nothing is uploaded. Because browser storage can be cleared, saved and downloaded PNGs carry their look inside the
+  file (`src/lib/png-meta.ts`), so **Import PNGs** puts them back, on any machine, and they open again for editing.
 
 Conventions are in [CLAUDE.md](CLAUDE.md).

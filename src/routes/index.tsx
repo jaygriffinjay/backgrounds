@@ -23,6 +23,7 @@ import { Stage, type StageHandle } from "@/components/stage";
 import { Muted, Small } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { fetchCatalog } from "@/lib/google-fonts";
+import { addArt, downloadBlob, LIBRARY_KEY } from "@/lib/library";
 import {
   type Locks,
   type Look,
@@ -32,6 +33,7 @@ import {
   SECTIONS,
   type Section,
 } from "@/lib/look";
+import { embedLook } from "@/lib/png-meta";
 import {
   availableQualities,
   type MosaicGrid,
@@ -40,7 +42,6 @@ import {
   renderMosaicPng,
 } from "@/lib/sim/export";
 import { nudgeParams } from "@/lib/sim/families";
-import { useTRPC } from "@/lib/trpc";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({ component: Workspace });
@@ -59,7 +60,6 @@ const lookKey = (look: Look) => JSON.stringify(look);
 
 /** The whole app: make a picture from a simulation, put a backdrop and words under and over it, and keep the ones you like. */
 function Workspace() {
-  const trpc = useTRPC();
   const client = useQueryClient();
   const stage = useRef<StageHandle>(null);
 
@@ -226,27 +226,18 @@ function Workspace() {
     setPlaying(!playing);
   };
 
-  /** Gives a finished picture to the library or the browser's downloads. */
+  /** Gives a finished picture to the library or the browser's downloads. The look is written into the PNG, so the file can be imported back and opened again. */
   const deliver = async (png: Blob, name: string, to: "library" | "download", look?: Look) => {
+    const file = look ? embedLook(png, look) : png;
     if (to === "download") {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(png);
-      link.download = name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      downloadBlob(file, name);
       say(`Downloaded ${name}`, true);
       return;
     }
     say("Adding to the library…");
-    const response = await fetch(`/api/art?name=${encodeURIComponent(name)}`, {
-      method: "POST",
-      headers: look ? { "x-look": JSON.stringify(look) } : {},
-      body: png,
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error ?? "The server couldn't add it");
-    client.invalidateQueries({ queryKey: trpc.library.list.queryKey() });
-    say(result.added ? "Saved to the library" : "That exact picture is already saved", true);
+    const { added } = await addArt(file, name, look);
+    client.invalidateQueries({ queryKey: LIBRARY_KEY });
+    say(added ? "Saved to the library" : "That exact picture is already saved", true);
   };
 
   /** Runs one save at a time, reporting trouble in the same place as everything else. */
