@@ -1,0 +1,33 @@
+@reference "../styles/globals.css";
+
+/* covers the thing it's inside, dimming it */
+.root {
+  @apply pointer-events-none absolute inset-0 z-10 grid place-items-center bg-black/70 p-4;
+}
+
+/* the list itself */
+.panel {
+  @apply bg-card border-border max-h-full w-full max-w-2xl overflow-y-auto rounded-xl border p-5 shadow-2xl;
+}
+
+.title {
+  @apply text-heading mb-3 text-base font-medium;
+}
+
+/* the rows, in two columns when there's room */
+.list {
+  @apply m-0 grid gap-x-8 gap-y-1.5 sm:grid-cols-2;
+}
+
+/* one key and what it does */
+.row {
+  @apply flex items-baseline gap-3 text-sm;
+}
+
+.key {
+  @apply bg-muted text-foreground w-28 shrink-0 rounded px-1.5 py-0.5 font-mono text-xs;
+}
+
+.what {
+  @apply text-muted-foreground;
+}

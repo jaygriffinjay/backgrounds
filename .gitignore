@@ -1,0 +1,10 @@
+node_modules
+dist
+.env*.local
+.DS_Store
+*.tsbuildinfo
+scratch
+# the picture library lives on your machine: the images (15-65 MB each) and the list of them
+art/*.png
+art/*.jpg
+art/manifest.json

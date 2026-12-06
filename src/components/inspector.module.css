@@ -1,0 +1,78 @@
+@reference "../styles/globals.css";
+
+/* the tabs and the open panel */
+.root {
+  @apply flex flex-col gap-4;
+}
+
+/* the four tabs, two by two so their names fit */
+.tabs {
+  @apply border-border grid grid-cols-2 gap-1 border-b pb-3;
+}
+
+/* one tab: its name and its lock */
+.tab {
+  @apply border-border text-muted-foreground flex items-center overflow-hidden rounded-md border;
+}
+
+.tab[data-active] {
+  @apply border-primary text-foreground;
+}
+
+/* the tab's name, which opens it */
+.tabButton {
+  @apply focus-visible:focus-ring min-w-0 flex-1 truncate px-2 py-1.5 text-xs font-medium;
+}
+
+/* freezes this part: rerolling leaves it as it is */
+.lock {
+  @apply focus-visible:focus-ring text-muted-foreground hover:text-foreground grid size-7 shrink-0 place-items-center;
+}
+
+.lock svg {
+  @apply size-3.5;
+}
+
+.lock[data-locked] {
+  @apply text-primary;
+}
+
+/* the open tab's controls */
+.panel {
+  @apply flex flex-col gap-3;
+}
+
+/* a label above its input */
+.field {
+  @apply flex flex-col gap-1;
+}
+
+/* a label beside its input */
+.inline {
+  @apply flex items-center gap-2;
+}
+
+/* a checkbox with its words */
+.check {
+  @apply flex items-center gap-2 text-sm;
+}
+
+/* the small caps-like name of a control */
+.label {
+  @apply text-muted-foreground text-xs font-medium tracking-wide uppercase;
+}
+
+/* text fields and selects */
+.input {
+  @apply border-input bg-background text-foreground focus-visible:focus-ring rounded-md border px-3 py-1.5 text-sm;
+}
+
+/* buttons and short controls side by side */
+.row {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+/* a color swatch */
+.color {
+  @apply border-input h-8 w-10 cursor-pointer rounded-md border bg-transparent p-0.5;
+}

@@ -1,0 +1,39 @@
+@reference "../styles/globals.css";
+
+/* the title and the count */
+.header {
+  @apply mb-3 flex items-baseline justify-between;
+}
+
+/* the saved pictures in one column of previews */
+.grid {
+  @apply grid list-none grid-cols-1 gap-3 p-0;
+}
+
+/* one saved picture, with its delete button over the corner */
+.item {
+  @apply relative;
+}
+
+/* the preview as a button that opens a copy */
+.open {
+  @apply border-border block w-full overflow-hidden rounded-md border-2 bg-black transition-colors enabled:hover:border-primary disabled:opacity-50;
+}
+
+/* the preview, fitted into its button */
+.image {
+  @apply aspect-video w-full object-cover;
+}
+
+/* appears when the mouse is over the picture */
+.remove {
+  @apply absolute top-1 right-1 grid size-7 place-items-center rounded-md bg-black/60 text-white/80 opacity-0 transition-opacity hover:text-red-300 focus-visible:opacity-100;
+}
+
+.item:hover .remove {
+  @apply opacity-100;
+}
+
+.remove svg {
+  @apply size-4;
+}

@@ -1,0 +1,1 @@
+../../.github/instructions/responsive.instructions.md

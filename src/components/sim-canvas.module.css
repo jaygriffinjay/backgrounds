@@ -1,0 +1,6 @@
+@reference "../styles/globals.css";
+
+/* the drawing, filling whatever box it's given; clear until the first frame, so what's behind it shows through */
+.canvas {
+  @apply block h-full w-full;
+}

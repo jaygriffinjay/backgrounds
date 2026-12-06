@@ -1,0 +1,117 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./link.css";
+@import "./focus.css";
+
+/* shadcn components ship dark: variants; the theme is dark-toned, so they always apply */
+@custom-variant dark (&);
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-code: var(--code);
+  --color-heading: var(--heading);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --font-heading: "Geist Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  /* preflight uses this for every <code>/<pre>/<kbd>, so all code renders in JetBrains Mono */
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --container-content: 60rem;
+
+  /* Fluid heading sizes: phone size at a 375px viewport, growing smoothly to the desktop size at 1024px */
+  --text-title: clamp(1.375rem, 1.014rem + 1.541vw, 2rem);
+  --text-title--line-height: 1.2;
+  --text-h1: clamp(1.5rem, 1.067rem + 1.849vw, 2.25rem);
+  --text-h1--line-height: 1.1;
+  --text-h2: clamp(1.125rem, 0.8rem + 1.387vw, 1.6875rem);
+  --text-h2--line-height: 1.25;
+  --text-h3: clamp(1.0625rem, 0.882rem + 0.77vw, 1.375rem);
+  --text-h3--line-height: 1.3;
+  --text-h4: clamp(1rem, 0.892rem + 0.462vw, 1.1875rem);
+  --text-h4--line-height: 1.4;
+  --text-base: clamp(1rem, 0.964rem + 0.154vw, 1.0625rem);
+
+  /* Space between paragraphs and other blocks */
+  --spacing-flow: clamp(0.625rem, 0.553rem + 0.308vw, 0.75rem);
+}
+
+/* The device, never the window's width alone.
+   touch: the main input is a finger (a phone, a tablet), not a mouse or trackpad (a desktop, a touch laptop, an iPad with a trackpad). For what depends on the input: controls that always show instead of showing on hover, 16px inputs, tap targets.
+   handheld: touch on a phone-sized screen, its shorter side under 600px. Either side, so a phone in landscape still counts; a desktop never does, however narrow the window. For what's about holding it in one hand: a drawer from the bottom instead of a modal */
+@custom-variant touch (@media (pointer: coarse));
+/* Two blocks, one per side, not one comma-separated query: Tailwind drops the @media from the first half of a comma list, which breaks the CSS */
+@custom-variant handheld {
+  @media (pointer: coarse) and (width < 600px) {
+    @slot;
+  }
+  @media (pointer: coarse) and (height < 600px) {
+    @slot;
+  }
+}
+
+/* The one theme: dark navy + electric blue. No light mode, no switcher */
+:root {
+  color-scheme: dark;
+  --radius: 0.625rem;
+  --background: #1a1a24;
+  --foreground: #c0c0c8;
+  --card: #21212d;
+  --card-foreground: #ebebeb;
+  --popover: #21212d;
+  --popover-foreground: #ebebeb;
+  --primary: #58a6ff;
+  --primary-foreground: oklch(0.17 0.025 245);
+  /* headings sit a touch dimmer than white and are never blue, so they can't be mistaken for links */
+  --heading: #d6d6dc;
+  --code: #58a6ff;
+  --secondary: #2b2b38;
+  --secondary-foreground: #e5e5e5;
+  --muted: #262632;
+  --muted-foreground: #c0c0c8;
+  --accent: #303040;
+  --accent-foreground: #ffffff;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: var(--primary);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    overflow-wrap: break-word;
+  }
+  /* JetBrains Mono's ligatures turn == and => into single wide glyphs; code shows the characters as typed */
+  code,
+  pre,
+  kbd,
+  samp {
+    font-variant-ligatures: none;
+  }
+}

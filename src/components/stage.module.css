@@ -1,0 +1,60 @@
+@reference "../styles/globals.css";
+
+/* the thing that goes fullscreen: the picture, and the hint over it */
+.root {
+  @apply relative w-full;
+}
+
+/* fullscreen covers the whole page; the browser itself stays as it is */
+.root[data-fullscreen] {
+  @apply fixed inset-0 grid place-items-center bg-black;
+  z-index: 100000;
+}
+
+/* no pointer while the screen is just the picture and the mouse is still */
+.root[data-fullscreen][data-idle] {
+  cursor: none;
+}
+
+/* the 16:9 picture: the backdrop is its background, and the layers sit on top of each other */
+.frame {
+  @apply relative aspect-video w-full overflow-hidden rounded-lg;
+  background: var(--backdrop, #000);
+}
+
+/* fullscreen: as large as fits the screen without cropping, with black bars where it doesn't */
+.root[data-fullscreen] .frame {
+  @apply rounded-none;
+  width: min(100vw, 100vh * 16 / 9);
+}
+
+/* the simulation's light adds to whatever's behind it; its own black adds nothing */
+.simulation {
+  @apply absolute inset-0;
+  mix-blend-mode: screen;
+}
+
+/* the words, over the simulation, never catching the mouse */
+.words {
+  @apply pointer-events-none absolute inset-0 h-full w-full;
+}
+
+/* the line of hints and messages at the bottom of the fullscreen picture; fades away when nothing is happening */
+.hud {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 p-4 opacity-0 transition-opacity duration-500;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+}
+
+.hud[data-visible] {
+  @apply opacity-100;
+}
+
+/* what's happening now, such as a save in progress */
+.message {
+  @apply text-sm font-medium text-white;
+}
+
+/* the hotkeys */
+.hint {
+  @apply text-xs text-white/70;
+}

@@ -1,0 +1,108 @@
+@reference "../styles/globals.css";
+
+/* the whole mosaic area: a bar of controls, then the board */
+.root {
+  @apply flex min-w-0 flex-col gap-3;
+}
+
+/* size pickers and buttons in a row */
+.bar {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+}
+
+.title {
+  @apply text-sm tracking-wide;
+}
+
+/* a labelled picker */
+.size {
+  @apply text-muted-foreground flex items-center gap-2 text-xs uppercase;
+}
+
+.select {
+  @apply border-input bg-background text-foreground focus-visible:focus-ring rounded-md border px-2 py-1.5 text-sm normal-case;
+}
+
+/* the one line of instructions, on its own row */
+.help {
+  @apply basis-full;
+}
+
+/* the tiles: exactly the shape of the saved picture, so what you see is where each part lands. No gaps, because the saved image has none */
+.board {
+  @apply relative grid aspect-video w-full overflow-hidden rounded-lg;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+
+/* one picture with its small button over the corner */
+.tile {
+  @apply relative min-h-0 min-w-0 overflow-hidden bg-black;
+}
+
+/* the picture as a button */
+.pick {
+  @apply block size-full cursor-pointer hover:outline-primary focus-visible:focus-ring hover:outline-2 hover:-outline-offset-2;
+}
+
+.canvas {
+  @apply block size-full object-cover;
+}
+
+/* the board steps, and how far along them you are */
+.steps {
+  @apply flex items-center gap-2;
+}
+
+/* leaving: back to the editor, or throwing the mosaic away; pushed to the far end of the bar */
+.leave {
+  @apply ml-auto flex items-center gap-2;
+}
+
+/* a tick on a picture that has been saved to the library */
+.saved {
+  @apply pointer-events-none absolute bottom-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-emerald-500/90 text-white;
+}
+
+.saved svg {
+  @apply size-3.5;
+}
+
+/* the small buttons that appear over a picture when the mouse is on it */
+.actions {
+  @apply absolute top-1.5 right-1.5 flex gap-1 opacity-0 transition-opacity;
+}
+
+.tile:hover .actions,
+.actions:focus-within {
+  @apply opacity-100;
+}
+
+.action {
+  @apply grid size-7 place-items-center rounded-md bg-black/60 text-white/80 hover:text-white;
+}
+
+.action svg {
+  @apply size-4;
+}
+
+/* fullscreen: the board alone, as large as fits the page, on black; the browser stays as it is */
+.root[data-fullscreen] {
+  @apply fixed inset-0 grid place-items-center gap-0 bg-black;
+  z-index: 100000;
+}
+
+.root[data-fullscreen] .bar {
+  @apply hidden;
+}
+
+.root[data-fullscreen] .board {
+  @apply rounded-none;
+  width: min(100vw, 100vh * 16 / 9);
+}
+
+/* the line at the bottom of the fullscreen board: the keys, or what's happening */
+.hud {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 p-3 text-center text-xs text-white/70;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+}

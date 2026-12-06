@@ -1,0 +1,21 @@
+@reference "../styles/globals.css";
+
+/* name, track, value in a row */
+.slider {
+  @apply grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-2;
+}
+
+/* the small caps-like name of the control */
+.label {
+  @apply text-muted-foreground text-xs font-medium tracking-wide uppercase;
+}
+
+/* the slider's track */
+.range {
+  @apply accent-primary w-full disabled:opacity-40;
+}
+
+/* the slider's current value */
+.value {
+  @apply text-muted-foreground text-right text-xs tabular-nums;
+}

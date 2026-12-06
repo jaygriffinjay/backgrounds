@@ -1,0 +1,9 @@
+/* focus ring for shadcn components: border, a gap of page color, then a ring in --ring.
+   use as `focus-visible:focus-ring` in the component's own classes */
+@utility focus-ring {
+  border-color: var(--ring);
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+  outline: none;
+}

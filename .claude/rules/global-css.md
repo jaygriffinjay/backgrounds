@@ -1,0 +1,1 @@
+../../.github/instructions/global-css.instructions.md

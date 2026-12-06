@@ -1,0 +1,68 @@
+@reference "../styles/globals.css";
+
+/* the whole app: a bar across the top, and three columns under it that scroll on their own */
+.app {
+  @apply flex min-h-dvh flex-col lg:h-dvh;
+}
+
+/* the bar: name, then the playing controls, then the saving controls */
+.bar {
+  @apply border-border flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-2;
+}
+
+.brand {
+  @apply text-sm tracking-wide;
+}
+
+/* a row of buttons that belong together */
+.group {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.group:last-child {
+  @apply ml-auto;
+}
+
+/* the size picker next to Save */
+.select {
+  @apply border-input bg-background text-foreground focus-visible:focus-ring rounded-md border px-2 py-1.5 text-sm;
+}
+
+/* library, picture, settings: stacked on a narrow window, side by side on a wide one */
+.body {
+  @apply flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_22rem];
+}
+
+/* the saved pictures: a column on the left that scrolls */
+.library {
+  @apply border-border order-3 overflow-y-auto border-t p-3 lg:order-none lg:border-t-0 lg:border-r;
+}
+
+/* the picture, its status and the playback sliders, centered in the middle */
+.stageArea {
+  @apply order-1 flex min-w-0 flex-col justify-center gap-3 overflow-y-auto p-4 lg:order-none;
+}
+
+/* what the picture is, and what's happening to it */
+.status {
+  @apply flex flex-wrap justify-between gap-x-4;
+}
+
+/* the drift and trails sliders under the picture */
+.playback {
+  @apply grid gap-2 sm:grid-cols-2;
+}
+
+/* the settings on the right, which scroll */
+.inspector {
+  @apply border-border order-2 overflow-y-auto border-t p-3 lg:order-none lg:border-t-0 lg:border-l;
+}
+
+/* the picture and what goes with it, which a mosaic replaces while it's open */
+.stageColumn {
+  @apply flex flex-col gap-3;
+}
+
+.stageColumn[hidden] {
+  @apply hidden;
+}

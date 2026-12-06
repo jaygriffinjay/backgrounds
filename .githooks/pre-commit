@@ -1,0 +1,4 @@
+#!/bin/sh
+# Biome, typecheck and tests over the whole project; a failure stops the commit.
+# Enabled by `bun install` (the prepare script sets core.hooksPath).
+exec bun scripts/check.ts --all

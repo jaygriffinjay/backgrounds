@@ -1,0 +1,1 @@
+../../.github/instructions/tsx.instructions.md

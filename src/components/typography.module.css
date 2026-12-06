@@ -1,0 +1,102 @@
+@reference "../styles/globals.css";
+
+/* Everything here is in the components layer, so any page or component module (unlayered) overrides it whatever the load order */
+@layer components {
+  /* the page's own title (Title), a step smaller than a markdown h1 */
+  .title {
+    @apply text-heading text-title font-bold tracking-tight;
+  }
+
+  /* h1 inside content */
+  .h1 {
+    @apply text-heading text-h1 font-bold tracking-tight;
+  }
+
+  /* section heading */
+  .h2 {
+    @apply text-heading text-h2 font-bold tracking-tight;
+  }
+
+  /* subsection heading */
+  .h3 {
+    @apply text-heading text-h3 font-semibold;
+  }
+
+  /* minor heading */
+  .h4 {
+    @apply text-heading text-h4 font-semibold;
+  }
+
+  /* small heading */
+  .h5 {
+    @apply text-heading text-base font-medium;
+  }
+
+  /* smallest heading */
+  .h6 {
+    @apply text-heading text-sm font-medium;
+  }
+
+  /* standard paragraph */
+  .paragraph {
+    @apply text-base leading-6;
+  }
+
+  /* muted paragraph at body size (Lead) */
+  .lead {
+    @apply text-muted-foreground text-base leading-6;
+  }
+
+  /* small muted paragraph (Muted) */
+  .muted {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* fine print / secondary text */
+  .small {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* pulled-out quotation with a primary rule on the left */
+  .blockquote {
+    @apply border-primary text-muted-foreground border-l-4 pl-4 italic;
+  }
+
+  /* shared list spacing and indent */
+  .list {
+    @apply space-y-0.5 pl-6 leading-normal;
+  }
+
+  /* bulleted list */
+  .unordered {
+    @apply list-disc;
+  }
+
+  /* numbered list */
+  .ordered {
+    @apply list-decimal;
+  }
+
+  /* strong emphasis, a step brighter than body text (same as headings) */
+  .bold {
+    @apply text-heading font-bold;
+  }
+
+  /* light emphasis */
+  .italic {
+    @apply italic;
+  }
+
+  /* inline code: blue mono text on a faint lifted chip */
+  .inlineCode {
+    @apply rounded-sm font-mono;
+    color: var(--code);
+    font-size: 0.9em;
+    /* never inherit italics, e.g. from a blockquote around it */
+    font-style: normal;
+    /* translucent white so the chip lifts off both the page and card backgrounds */
+    background: oklch(1 0 0 / 7%);
+    padding: 0.01em 0.15em;
+    box-decoration-break: clone;
+  }
+}
