@@ -23,7 +23,7 @@ import { Stage, type StageHandle } from "@/components/stage";
 import { Muted, Small } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { fetchCatalog } from "@/lib/google-fonts";
-import { addArt, downloadBlob, LIBRARY_KEY } from "@/lib/library";
+import { addArt, downloadBlob, LIBRARY_KEY, libraryAvailable } from "@/lib/library";
 import {
   type Locks,
   type Look,
@@ -42,6 +42,7 @@ import {
   renderMosaicPng,
 } from "@/lib/sim/export";
 import { nudgeParams } from "@/lib/sim/families";
+import { whyNoGpu } from "@/lib/sim/gpu";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({ component: Workspace });
@@ -229,6 +230,12 @@ function Workspace() {
   /** Gives a finished picture to the library or the browser's downloads. The look is written into the PNG, so the file can be imported back and opened again. */
   const deliver = async (png: Blob, name: string, to: "library" | "download", look?: Look) => {
     const file = look ? embedLook(png, look) : png;
+    // some hosts run the page where it can't keep anything: then a save is a download
+    if (to === "library" && !(await libraryAvailable())) {
+      downloadBlob(file, name);
+      say(`This page can't keep a library, so ${name} was downloaded instead`, true);
+      return;
+    }
     if (to === "download") {
       downloadBlob(file, name);
       say(`Downloaded ${name}`, true);
@@ -474,7 +481,8 @@ function Workspace() {
             <div className={styles.status} role="status">
               <Small>
                 {look.recipe.family} · seed {look.recipe.seed} · look {at + 1} of {history.length}
-                {backend && ` · ${backend === "gpu" ? "graphics card" : "processor (no WebGPU)"}`}
+                {backend &&
+                  ` · ${backend === "gpu" ? "graphics card" : `processor (no WebGPU: ${whyNoGpu() ?? "unknown"})`}`}
                 {playing && " · playing"}
               </Small>
               {message && <Small>{message}</Small>}

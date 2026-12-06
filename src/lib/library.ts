@@ -43,6 +43,16 @@ function open(): Promise<IDBDatabase> {
   return database;
 }
 
+/** Whether this page can keep a library: some hosts run a page in a sandbox with no storage of its own. */
+export async function libraryAvailable(): Promise<boolean> {
+  try {
+    await open();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const done = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);

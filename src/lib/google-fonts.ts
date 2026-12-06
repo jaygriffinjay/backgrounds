@@ -16,6 +16,53 @@ interface FontsourceFont {
   styles?: string[];
 }
 
+/** weights every family in the list below has, or the one weight of a family with only one */
+const COMMON = [400, 500, 600, 700];
+const ONLY_REGULAR = new Set([
+  "Bebas Neue",
+  "Anton",
+  "Abril Fatface",
+  "Lobster",
+  "Pacifico",
+  "Press Start 2P",
+  "DM Serif Display",
+  "Major Mono Display",
+]);
+
+/** A few well-loved families, for when the full catalog can't be fetched. */
+const FALLBACK_FONTS: CatalogFont[] = [
+  ["Inter", "sans-serif"],
+  ["Roboto", "sans-serif"],
+  ["Montserrat", "sans-serif"],
+  ["Poppins", "sans-serif"],
+  ["Work Sans", "sans-serif"],
+  ["Space Grotesk", "sans-serif"],
+  ["Raleway", "sans-serif"],
+  ["Oswald", "sans-serif"],
+  ["Bebas Neue", "display"],
+  ["Anton", "sans-serif"],
+  ["Playfair Display", "serif"],
+  ["Lora", "serif"],
+  ["Merriweather", "serif"],
+  ["Cormorant Garamond", "serif"],
+  ["DM Serif Display", "serif"],
+  ["Fraunces", "serif"],
+  ["Abril Fatface", "display"],
+  ["Lobster", "display"],
+  ["Pacifico", "handwriting"],
+  ["Caveat", "handwriting"],
+  ["Dancing Script", "handwriting"],
+  ["Orbitron", "sans-serif"],
+  ["Press Start 2P", "display"],
+  ["Major Mono Display", "monospace"],
+  ["JetBrains Mono", "monospace"],
+  ["Space Mono", "monospace"],
+].map(([family, category]) => ({
+  family: family as string,
+  category: category as string,
+  weights: ONLY_REGULAR.has(family as string) ? [400] : COMMON,
+}));
+
 let catalog: Promise<CatalogFont[]> | undefined;
 
 /** The Google Fonts catalog, fetched once: every Latin family with a normal style, sorted by name. */
@@ -37,9 +84,10 @@ export function fetchCatalog(): Promise<CatalogFont[]> {
         .map((f) => ({ family: f.family, category: f.category, weights: f.weights ?? [] }))
         .sort((a, b) => a.family.localeCompare(b.family)),
     )
-    .catch((error) => {
+    .catch(() => {
       catalog = undefined; // let the next call try again
-      throw error;
+      // no network to the catalog (a page that may only reach its own host, say): a short built-in list still lets you pick a font
+      return FALLBACK_FONTS;
     });
   return catalog;
 }

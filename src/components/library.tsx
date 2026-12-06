@@ -7,6 +7,7 @@ import {
   downloadBlob,
   getArtImage,
   LIBRARY_KEY,
+  libraryAvailable,
   listArt,
   removeArt,
 } from "@/lib/library";
@@ -35,12 +36,24 @@ function Preview({ entry }: { entry: ArtEntry }) {
 /** Every saved picture, newest first. Clicking one opens a copy to work on; the saved one is never changed. The library lives in this browser. */
 export function Library({ onOpen, className }: LibraryProps) {
   const client = useQueryClient();
-  const list = useQuery({ queryKey: LIBRARY_KEY, queryFn: listArt });
+  const available = useQuery({ queryKey: ["library-available"], queryFn: libraryAvailable });
+  const list = useQuery({
+    queryKey: LIBRARY_KEY,
+    queryFn: listArt,
+    enabled: available.data === true,
+  });
   const [note, setNote] = useState<string>();
   const picker = useRef<HTMLInputElement>(null);
   const refresh = () => client.invalidateQueries({ queryKey: LIBRARY_KEY });
   const remove = useMutation({ mutationFn: removeArt, onSuccess: refresh });
   const entries = [...(list.data ?? [])].reverse();
+
+  /** With no library to add to, a PNG is just opened: its look becomes the working copy. */
+  const openFile = async (picked: FileList | null) => {
+    const look = picked?.[0] ? await readLook(picked[0]) : undefined;
+    if (look) onOpen(look);
+    else setNote("That PNG has no settings in it to open");
+  };
 
   /** Adds PNG files, reading the look each one carries (pictures saved or downloaded from here have it). */
   const importFiles = async (picked: FileList | null) => {
@@ -55,6 +68,37 @@ export function Library({ onOpen, className }: LibraryProps) {
     setNote(`Added ${added} of ${files.length}`);
     refresh();
   };
+
+  if (available.data === false) {
+    return (
+      <section className={className} aria-label="Library">
+        <header className={styles.header}>
+          <Small>Library</Small>
+        </header>
+        <Muted>
+          This page can't keep a library here, so Save downloads the PNG instead. Each PNG has its
+          settings inside: open one again below.
+        </Muted>
+        <div className={styles.tools}>
+          <button type="button" className={styles.import} onClick={() => picker.current?.click()}>
+            <Upload /> Open a PNG
+          </button>
+          <input
+            ref={picker}
+            className={styles.file}
+            type="file"
+            accept="image/png"
+            aria-label="Open a PNG"
+            onChange={(e) => {
+              openFile(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          {note && <Muted role="status">{note}</Muted>}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={className} aria-label="Library">

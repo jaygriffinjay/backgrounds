@@ -17,13 +17,27 @@ export interface Gpu {
 }
 
 let gpuPromise: Promise<Gpu | null> | undefined;
+let gpuProblem: string | undefined;
+
+/** Why there is no graphics card to use, if there isn't one (for showing to the person, who can often fix it). */
+export function whyNoGpu(): string | undefined {
+  return gpuProblem;
+}
 
 /** The graphics card, or null if this browser has no WebGPU. Set up once, then shared. */
 export function getGpu(): Promise<Gpu | null> {
   gpuPromise ??= (async () => {
-    if (!("gpu" in navigator)) return null;
+    if (!("gpu" in navigator)) {
+      gpuProblem = window.isSecureContext
+        ? "this browser doesn't offer WebGPU"
+        : "WebGPU needs https or localhost, and this address isn't one";
+      return null;
+    }
     const adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) return null;
+    if (!adapter) {
+      gpuProblem = "the browser found no graphics card to use (is hardware acceleration on?)";
+      return null;
+    }
     // ask for everything the card allows, since a large picture needs a large buffer
     const maxBufferBytes = Math.min(
       adapter.limits.maxBufferSize,
@@ -35,11 +49,16 @@ export function getGpu(): Promise<Gpu | null> {
         maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
       },
     });
-    device.lost.then(() => {
+    gpuProblem = undefined;
+    device.lost.then((info) => {
+      gpuProblem = `the graphics card was lost (${info.message || info.reason})`;
       gpuPromise = undefined; // try again next time
     });
     return { device, canvasFormat: navigator.gpu.getPreferredCanvasFormat(), maxBufferBytes };
-  })().catch(() => null);
+  })().catch((error) => {
+    gpuProblem = `WebGPU failed to start: ${(error as Error).message}`;
+    return null;
+  });
   return gpuPromise;
 }
 
