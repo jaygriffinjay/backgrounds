@@ -5,27 +5,24 @@
   @apply flex min-h-dvh flex-col lg:h-dvh;
 }
 
-/* the bar: name, then the playing controls, then the saving controls */
+/* the top: the main toolbar, and under it the mosaic's tools while a mosaic is showing */
+.header {
+  @apply border-border flex flex-col gap-2 border-b px-4 py-2;
+}
+
+/* name on the left, the toolbar centered, info and keys in the corner */
 .bar {
-  @apply border-border flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 py-2;
+  @apply grid grid-cols-[1fr_auto_1fr] items-center gap-x-4;
 }
 
-.brand {
-  @apply text-sm tracking-wide;
+/* the main tools, in the middle of the bar */
+.toolbar {
+  @apply flex flex-wrap items-center justify-center gap-2;
 }
 
-/* a row of buttons that belong together */
-.group {
-  @apply flex flex-wrap items-center gap-2;
-}
-
-.group:last-child {
-  @apply ml-auto;
-}
-
-/* the size picker next to Save */
-.select {
-  @apply border-input bg-background text-foreground focus-visible:focus-ring rounded-md border px-2 py-1.5 text-sm;
+/* keys and info, in the very top right, with a line about what's happening to their left */
+.corner {
+  @apply flex items-center justify-end gap-2;
 }
 
 /* library, picture, settings: stacked on a narrow window, side by side on a wide one */
@@ -43,26 +40,26 @@
   @apply order-1 flex min-w-0 flex-col justify-center gap-3 overflow-y-auto p-4 lg:order-none;
 }
 
-/* what the picture is, and what's happening to it */
-.status {
-  @apply flex flex-wrap justify-between gap-x-4;
+/* the right column: the settings, which scroll, and the playback sliders pinned under them */
+.sidebar {
+  @apply border-border order-2 flex min-h-0 flex-col border-t lg:order-none lg:border-t-0 lg:border-l;
 }
 
-/* the drift and trails sliders under the picture */
-.playback {
-  @apply grid gap-2 sm:grid-cols-2;
-}
-
-/* the settings on the right, which scroll */
 .inspector {
-  @apply border-border order-2 overflow-y-auto border-t p-3 lg:order-none lg:border-t-0 lg:border-l;
+  @apply min-h-0 flex-1 overflow-y-auto p-3;
 }
 
-/* the picture and what goes with it, which a mosaic replaces while it's open */
-.stageColumn {
-  @apply flex flex-col gap-3;
+/* drift and trails: live settings, always in reach, not part of a look so nothing to lock or reroll */
+.playback {
+  @apply border-border grid gap-2 border-b p-3;
 }
 
-.stageColumn[hidden] {
-  @apply hidden;
+/* a line about what's happening (a save, a change), up in the bar */
+.message {
+  @apply text-muted-foreground max-w-64 truncate;
+}
+
+/* the line about who made it, at the foot of the About modal */
+.credit {
+  @apply text-muted-foreground mt-2 border-t border-white/10 pt-3;
 }

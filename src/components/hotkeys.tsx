@@ -1,38 +1,64 @@
-import { cn } from "@/lib/utils";
+import { Fragment } from "react";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import styles from "./hotkeys.module.css";
+import { Modal } from "./modal";
 
-/** Every hotkey and what it does. The same keys work in the app, in fullscreen and over a mosaic. */
-export const HOTKEYS: [string, string][] = [
-  ["Space", "Play or pause the simulation"],
-  ["N", "New look (everything that isn't locked); in a mosaic, shuffle every picture"],
-  ["G / C / B / T", "Reroll just the shape / colors / backdrop / text font"],
-  ["R", "Nudge: wobble the numbers a little, staying close to this picture"],
-  ["← →", "Step back and forward through your looks (or through mosaic boards)"],
-  ["1 2 3 4", "Open the Shape / Colors / Backdrop / Text tab"],
-  ["Shift + 1 2 3 4", "Lock or unlock that part, so rerolls leave it alone"],
-  ["F", "Fullscreen: just the picture, filling the page"],
-  ["S", "Save to the library, or the whole mosaic as one image (stays where you are)"],
-  ["D", "Download as a PNG"],
-  ["M", "Mosaic: show it, or go back to the editor (the mosaic is kept)"],
-  ["Esc", "Close this list, leave fullscreen, or go back to the editor from a mosaic"],
-  ["?", "Show or hide this list"],
+/** Every shortcut: its keys (a "+" joins keys pressed together; keys alone are alternatives) and what it does. */
+export const HOTKEYS: { keys: string[]; join?: "+"; what: string }[] = [
+  { keys: ["Space"], what: "Play or pause the simulation" },
+  {
+    keys: ["N"],
+    what: "New look (everything that isn't locked); in a mosaic, shuffle every picture",
+  },
+  { keys: ["G", "C", "B"], what: "Reroll just the shape, colors or backdrop" },
+  { keys: ["R"], what: "Nudge: wobble the numbers a little, staying close to this picture" },
+  { keys: ["←", "→"], what: "Step back and forward through your looks (or through mosaic boards)" },
+  {
+    keys: ["Shift", "1–3"],
+    join: "+",
+    what: "Lock or unlock that part, so rerolls leave it alone",
+  },
+  { keys: ["F"], what: "Fullscreen: just the picture, filling the page" },
+  {
+    keys: ["S"],
+    what: "Save to the library, or the whole mosaic as one image (stays where you are)",
+  },
+  { keys: ["D"], what: "Download as a PNG" },
+  { keys: ["M"], what: "Mosaic: show it, or go back to the editor (the mosaic is kept)" },
+  {
+    keys: ["Esc"],
+    what: "Close a window, leave fullscreen, or go back to the editor from a mosaic",
+  },
+  { keys: ["?"], what: "Show the shortcuts" },
 ];
 
-/** The hotkey list laid over whatever it's put inside (the picture, fullscreen or not, or a mosaic). */
-export function HotkeyOverlay({ className }: { className?: string }) {
+/** The keyboard shortcuts, in a modal. */
+export function HotkeysDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   return (
-    <div className={cn(styles.root, className)} role="dialog" aria-label="Keyboard shortcuts">
-      <dl className={styles.panel}>
-        <dt className={styles.title}>Keyboard shortcuts</dt>
-        <dd className={styles.list}>
-          {HOTKEYS.map(([key, what]) => (
-            <div key={key} className={styles.row}>
-              <kbd className={styles.key}>{key}</kbd>
-              <span className={styles.what}>{what}</span>
-            </div>
-          ))}
-        </dd>
+    <Modal open={open} onOpenChange={onOpenChange} title="Keyboard shortcuts" wide>
+      <dl className={styles.list}>
+        {HOTKEYS.map(({ keys, join, what }) => (
+          <div key={what} className={styles.row}>
+            <dt>
+              <KbdGroup>
+                {keys.map((key, i) => (
+                  <Fragment key={key}>
+                    {i > 0 && join && <span className={styles.plus}>{join}</span>}
+                    <Kbd className={styles.key}>{key}</Kbd>
+                  </Fragment>
+                ))}
+              </KbdGroup>
+            </dt>
+            <dd className={styles.what}>{what}</dd>
+          </div>
+        ))}
       </dl>
-    </div>
+    </Modal>
   );
 }

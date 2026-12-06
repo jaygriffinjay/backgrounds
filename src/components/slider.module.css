@@ -10,9 +10,62 @@
   @apply text-muted-foreground text-xs font-medium tracking-wide uppercase;
 }
 
-/* the slider's track */
+/* a glass slider: a clear groove that fills with light up to a glass bead */
 .range {
-  @apply accent-primary w-full disabled:opacity-40;
+  @apply h-5 w-full cursor-pointer appearance-none bg-transparent disabled:opacity-40;
+  --track: linear-gradient(
+    to right,
+    rgb(125 190 255 / 0.9),
+    rgb(165 160 255 / 0.9) var(--fill),
+    rgb(255 255 255 / 0.1) var(--fill)
+  );
+  --bead: radial-gradient(
+    120% 120% at 30% 20%,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.4) 60%,
+    rgb(200 220 255 / 0.3)
+  );
+}
+
+.range::-webkit-slider-runnable-track {
+  @apply h-1.5 rounded-xs;
+  background: var(--track);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.range::-webkit-slider-thumb {
+  @apply -mt-[5px] size-4 appearance-none rounded-full border border-white/70 transition-transform;
+  background: var(--bead);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.range:hover::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb {
+  @apply scale-110;
+}
+
+.range::-moz-range-track {
+  @apply h-1.5 rounded-xs;
+  background: var(--track);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.range::-moz-range-thumb {
+  @apply size-4 rounded-full border border-white/70;
+  background: var(--bead);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.range:focus-visible {
+  @apply focus-ring rounded-full;
 }
 
 /* the slider's current value */

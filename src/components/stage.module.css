@@ -34,11 +34,6 @@
   mix-blend-mode: screen;
 }
 
-/* the words, over the simulation, never catching the mouse */
-.words {
-  @apply pointer-events-none absolute inset-0 h-full w-full;
-}
-
 /* the line of hints and messages at the bottom of the fullscreen picture; fades away when nothing is happening */
 .hud {
   @apply pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 p-4 opacity-0 transition-opacity duration-500;

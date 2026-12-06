@@ -8,11 +8,18 @@ describe("newLook", () => {
   it("is valid", () => {
     expect(() => lookSchema.parse(newLook(createRng(1)))).not.toThrow();
   });
+
+  // Checks: a look saved before the words were removed, still carrying its text layer.
+  // Expected: it still loads, and the old words are dropped.
+  it("still reads looks saved with words", () => {
+    const old = { ...newLook(createRng(1)), text: { enabled: true, content: "Old title" } };
+    const read = lookSchema.parse(old);
+    expect(read).not.toHaveProperty("text");
+  });
 });
 
 describe("rollLook", () => {
   const start = newLook(createRng(5));
-  const fonts = [{ family: "Fraunces", category: "serif", weights: [400, 700] }];
 
   // Checks: rolling everything with nothing locked.
   // Expected: the shape (seed), the colors and the backdrop all change.
@@ -42,19 +49,5 @@ describe("rollLook", () => {
     expect(next.recipe.seed).toBe(start.recipe.seed);
     expect(next.backdrop).toEqual(start.backdrop);
     expect(next.recipe.palette).not.toEqual(start.recipe.palette);
-  });
-
-  // Checks: rerolling the text with a font list, and without one.
-  // Expected: with the list the font changes to one from it; without, the text stays.
-  it("picks a new font only when it has fonts to pick from", () => {
-    const withFonts = rollLook(start, {
-      locks: noLocks,
-      only: "text",
-      fonts,
-      random: createRng(2),
-    });
-    expect(withFonts.text.family).toBe("Fraunces");
-    const without = rollLook(start, { locks: noLocks, only: "text", random: createRng(2) });
-    expect(without.text).toEqual(start.text);
   });
 });

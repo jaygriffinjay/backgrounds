@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Trash2, Upload } from "lucide-react";
+import { Download, Maximize2, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   type ArtEntry,
-  addArt,
   downloadBlob,
   getArtImage,
   LIBRARY_KEY,
@@ -13,7 +12,9 @@ import {
 } from "@/lib/library";
 import { type Look, lookSchema } from "@/lib/look";
 import { readLook } from "@/lib/png-meta";
+import { Confirm } from "./confirm";
 import styles from "./library.module.css";
+import { Lightbox } from "./lightbox";
 import { Muted, Small } from "./typography";
 
 interface LibraryProps {
@@ -43,6 +44,8 @@ export function Library({ onOpen, className }: LibraryProps) {
     enabled: available.data === true,
   });
   const [note, setNote] = useState<string>();
+  const [viewing, setViewing] = useState<number>();
+  const [deleting, setDeleting] = useState<string>();
   const picker = useRef<HTMLInputElement>(null);
   const refresh = () => client.invalidateQueries({ queryKey: LIBRARY_KEY });
   const remove = useMutation({ mutationFn: removeArt, onSuccess: refresh });
@@ -53,20 +56,6 @@ export function Library({ onOpen, className }: LibraryProps) {
     const look = picked?.[0] ? await readLook(picked[0]) : undefined;
     if (look) onOpen(look);
     else setNote("That PNG has no settings in it to open");
-  };
-
-  /** Adds PNG files, reading the look each one carries (pictures saved or downloaded from here have it). */
-  const importFiles = async (picked: FileList | null) => {
-    // copied first: the input is cleared right after, which empties the live list
-    const files = Array.from(picked ?? []);
-    if (!files.length) return;
-    let added = 0;
-    for (const file of files) {
-      const { added: isNew } = await addArt(file, file.name, await readLook(file));
-      if (isNew) added++;
-    }
-    setNote(`Added ${added} of ${files.length}`);
-    refresh();
   };
 
   if (available.data === false) {
@@ -106,24 +95,6 @@ export function Library({ onOpen, className }: LibraryProps) {
         <Small>Library</Small>
         <Muted>{list.data ? `${list.data.length} saved` : ""}</Muted>
       </header>
-      <div className={styles.tools}>
-        <button type="button" className={styles.import} onClick={() => picker.current?.click()}>
-          <Upload /> Import PNGs
-        </button>
-        <input
-          ref={picker}
-          className={styles.file}
-          type="file"
-          accept="image/png"
-          multiple
-          aria-label="Import PNGs"
-          onChange={(e) => {
-            importFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        {note && <Muted role="status">{note}</Muted>}
-      </div>
       {list.isError && <Muted role="status">Couldn't load the library.</Muted>}
       {list.data && entries.length === 0 && (
         <Muted>
@@ -152,6 +123,15 @@ export function Library({ onOpen, className }: LibraryProps) {
               <button
                 type="button"
                 className={styles.action}
+                aria-label={`View ${entry.source} full screen`}
+                title="View full screen"
+                onClick={() => setViewing(entries.indexOf(entry))}
+              >
+                <Maximize2 />
+              </button>
+              <button
+                type="button"
+                className={styles.action}
                 aria-label={`Download ${entry.source}`}
                 title="Download the full-size picture"
                 onClick={async () => {
@@ -166,11 +146,7 @@ export function Library({ onOpen, className }: LibraryProps) {
                 className={styles.action}
                 aria-label={`Delete ${entry.source}`}
                 title="Delete"
-                onClick={() => {
-                  if (window.confirm("Delete this saved picture? It can't be brought back.")) {
-                    remove.mutate(entry.id);
-                  }
-                }}
+                onClick={() => setDeleting(entry.id)}
               >
                 <Trash2 />
               </button>
@@ -178,6 +154,23 @@ export function Library({ onOpen, className }: LibraryProps) {
           </li>
         ))}
       </ul>
+      <Confirm
+        open={deleting !== undefined}
+        onOpenChange={(open) => !open && setDeleting(undefined)}
+        title="Delete this picture?"
+        description="It's removed from this browser's library and can't be brought back."
+        confirmLabel="Delete"
+        onConfirm={() => deleting && remove.mutate(deleting)}
+      />
+      {viewing !== undefined && (
+        <Lightbox
+          entries={entries}
+          at={viewing}
+          onAt={setViewing}
+          onClose={() => setViewing(undefined)}
+          onOpen={(entry) => entry.look && onOpen(lookSchema.parse(entry.look))}
+        />
+      )}
     </section>
   );
 }

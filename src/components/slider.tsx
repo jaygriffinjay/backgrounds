@@ -22,6 +22,8 @@ export function Slider({ label, min, max, step, value, onChange, disabled }: Sli
         max={max}
         step={step}
         value={value}
+        // how far along the track the thumb is: the one value CSS can't know, to fill the glass track up to it
+        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
       />

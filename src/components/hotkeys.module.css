@@ -1,33 +1,25 @@
 @reference "../styles/globals.css";
 
-/* covers the thing it's inside, dimming it */
-.root {
-  @apply pointer-events-none absolute inset-0 z-10 grid place-items-center bg-black/70 p-4;
-}
-
-/* the list itself */
-.panel {
-  @apply bg-card border-border max-h-full w-full max-w-2xl overflow-y-auto rounded-xl border p-5 shadow-2xl;
-}
-
-.title {
-  @apply text-heading mb-3 text-base font-medium;
-}
-
 /* the rows, in two columns when there's room */
 .list {
-  @apply m-0 grid gap-x-8 gap-y-1.5 sm:grid-cols-2;
+  @apply m-0 grid gap-y-2.5;
 }
 
-/* one key and what it does */
+/* one shortcut: its keys, then what it does */
 .row {
-  @apply flex items-baseline gap-3 text-sm;
+  @apply grid grid-cols-[9.5rem_1fr] items-center gap-4 text-sm;
 }
 
+/* a key cap: a light glass chip, not a dark box */
 .key {
-  @apply bg-muted text-foreground w-28 shrink-0 rounded px-1.5 py-0.5 font-mono text-xs;
+  @apply h-6 min-w-6 rounded-md border border-white/20 bg-white/10 px-1.5 text-xs text-foreground;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.plus {
+  @apply text-muted-foreground text-xs;
 }
 
 .what {
-  @apply text-muted-foreground;
+  @apply text-muted-foreground m-0;
 }

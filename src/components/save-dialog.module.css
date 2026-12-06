@@ -1,0 +1,40 @@
+@reference "../styles/globals.css";
+
+/* wider than a plain confirmation */
+.root {
+  --modal-width: 32rem;
+}
+
+/* one size: a card you click, with the chosen one outlined */
+.size {
+  @apply border-input hover:bg-white/5 grid cursor-pointer grid-cols-[auto_1fr_auto] items-baseline gap-x-3 gap-y-0.5 rounded-lg border px-3 py-2;
+}
+
+.size[data-selected] {
+  @apply border-primary bg-white/10;
+}
+
+.radio {
+  @apply row-span-2 self-center;
+}
+
+.name {
+  @apply text-sm font-medium;
+}
+
+.pixels {
+  @apply text-right;
+}
+
+.hint {
+  @apply col-span-2 col-start-2 text-xs;
+}
+
+.note {
+  @apply text-xs;
+}
+
+/* how a save is going; keeps its height so nothing jumps */
+.status {
+  @apply text-muted-foreground m-0 min-h-5 text-sm;
+}

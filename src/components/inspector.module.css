@@ -1,43 +1,29 @@
 @reference "../styles/globals.css";
 
-/* the tabs and the open panel */
+/* the three parts, one under another */
 .root {
-  @apply flex flex-col gap-4;
+  @apply flex flex-col;
 }
 
-/* the four tabs, two by two so their names fit */
-.tabs {
-  @apply border-border grid grid-cols-2 gap-1 border-b pb-3;
+/* one part: a header, then its controls */
+.part {
+  @apply border-border flex flex-col gap-3 border-b py-4 first:pt-0 last:border-b-0 last:pb-0;
 }
 
-/* one tab: its name and its lock */
-.tab {
-  @apply border-border text-muted-foreground flex items-center overflow-hidden rounded-md border;
+/* the part's name on the left, its buttons on the right */
+.head {
+  @apply flex items-center justify-between gap-2;
 }
 
-.tab[data-active] {
-  @apply border-primary text-foreground;
+.title {
+  @apply text-foreground text-sm font-semibold tracking-wide uppercase;
 }
 
-/* the tab's name, which opens it */
-.tabButton {
-  @apply focus-visible:focus-ring min-w-0 flex-1 truncate px-2 py-1.5 text-xs font-medium;
+.actions {
+  @apply flex items-center gap-1.5;
 }
 
-/* freezes this part: rerolling leaves it as it is */
-.lock {
-  @apply focus-visible:focus-ring text-muted-foreground hover:text-foreground grid size-7 shrink-0 place-items-center;
-}
-
-.lock svg {
-  @apply size-3.5;
-}
-
-.lock[data-locked] {
-  @apply text-primary;
-}
-
-/* the open tab's controls */
+/* a part's controls */
 .panel {
   @apply flex flex-col gap-3;
 }
@@ -47,24 +33,9 @@
   @apply flex flex-col gap-1;
 }
 
-/* a label beside its input */
-.inline {
-  @apply flex items-center gap-2;
-}
-
-/* a checkbox with its words */
-.check {
-  @apply flex items-center gap-2 text-sm;
-}
-
 /* the small caps-like name of a control */
 .label {
   @apply text-muted-foreground text-xs font-medium tracking-wide uppercase;
-}
-
-/* text fields and selects */
-.input {
-  @apply border-input bg-background text-foreground focus-visible:focus-ring rounded-md border px-3 py-1.5 text-sm;
 }
 
 /* buttons and short controls side by side */

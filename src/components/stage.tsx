@@ -1,14 +1,9 @@
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { backgroundCss } from "@/lib/color";
-import { drawText } from "@/lib/compose";
-import { loadFont } from "@/lib/google-fonts";
-import type { Look, TextLayer } from "@/lib/look";
+import type { Look } from "@/lib/look";
 import type { Recipe } from "@/lib/sim/recipe";
 import { type Backend, SimCanvas, type SimCanvasHandle } from "./sim-canvas";
 import styles from "./stage.module.css";
-
-const WIDTH = 1280;
-const HEIGHT = 720;
 
 /** What the page can ask of the stage. */
 export interface StageHandle {
@@ -36,7 +31,7 @@ interface StageProps {
   ref?: Ref<StageHandle>;
 }
 
-/** The picture: backdrop, the live simulation screened over it, and the words on top. It can fill the screen on its own. */
+/** The picture: backdrop, then the live simulation screened over it. It can fill the screen on its own. */
 export function Stage({
   look,
   playing,
@@ -117,7 +112,6 @@ export function Stage({
           trails={trails}
           onBackend={onBackend}
         />
-        <Words text={look.text} />
       </div>
       {children}
       {fullscreen && (
@@ -128,31 +122,4 @@ export function Stage({
       )}
     </div>
   );
-}
-
-/** The words over the picture, drawn by the same code that draws them in the saved image. */
-function Words({ text }: { text: TextLayer }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { enabled, content, family, weight, tracking, size, y, color } = text;
-
-  useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (!ctx) return;
-    if (!enabled || !content.trim()) {
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      return;
-    }
-    let current = true;
-    // the old words stay until the new font has arrived, so the title never flashes in a fallback font
-    loadFont(family, weight, content).then(() => {
-      if (!current) return;
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      drawText(ctx, WIDTH, HEIGHT, { enabled, content, family, weight, tracking, size, y, color });
-    });
-    return () => {
-      current = false;
-    };
-  }, [enabled, content, family, weight, tracking, size, y, color]);
-
-  return <canvas ref={canvas} className={styles.words} width={WIDTH} height={HEIGHT} />;
 }

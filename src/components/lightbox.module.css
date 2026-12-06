@@ -1,0 +1,25 @@
+@reference "../styles/globals.css";
+
+/* a saved picture over the whole page, on black */
+.root {
+  @apply fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)] bg-black;
+  z-index: 100000;
+}
+
+.image {
+  @apply size-full min-h-0 object-contain p-2;
+}
+
+/* the count and what you can do with the picture, along the top */
+.bar {
+  @apply flex items-center gap-2 p-3;
+}
+
+.count {
+  @apply ml-1 text-sm text-white/70;
+}
+
+/* what to do with the picture, at the far end so the arrows never move */
+.actions {
+  @apply ml-auto flex items-center gap-2;
+}

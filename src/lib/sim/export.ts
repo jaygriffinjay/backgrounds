@@ -1,4 +1,4 @@
-import { composeLook } from "../compose";
+import { composeLook, drawBackdrop } from "../compose";
 import type { Look } from "../look";
 import { fitsOnGpu, getGpu, renderStillGpu } from "./gpu";
 import type { Recipe } from "./recipe";
@@ -45,21 +45,31 @@ async function renderPixels(
   ).finished;
 }
 
-/** Draws a whole look (simulation, backdrop and words together) at the given size, as a canvas. */
-export async function renderLookCanvas(
-  look: Look,
+/** Just the simulation's light at the given size, black where nothing lands: ready to be screened over a backdrop. */
+export async function renderLightCanvas(
+  recipe: Recipe,
   quality: Quality,
   onProgress: (progress: number) => void = () => {},
 ): Promise<HTMLCanvasElement> {
   const { width, height } = quality;
-  const pixels = await renderPixels(look.recipe, quality, onProgress);
+  const pixels = await renderPixels(recipe, quality, onProgress);
   const light = document.createElement("canvas");
   light.width = width;
   light.height = height;
   light
     .getContext("2d")
     ?.putImageData(new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0);
-  return composeLook(look, light, width, height);
+  return light;
+}
+
+/** Draws a whole look (simulation, backdrop and words together) at the given size, as a canvas. */
+export async function renderLookCanvas(
+  look: Look,
+  quality: Quality,
+  onProgress: (progress: number) => void = () => {},
+): Promise<HTMLCanvasElement> {
+  const light = await renderLightCanvas(look.recipe, quality, onProgress);
+  return composeLook(look, light, quality.width, quality.height);
 }
 
 const toPng = (canvas: HTMLCanvasElement) =>
@@ -95,18 +105,17 @@ export function tileQuality(quality: Quality, { cols, rows }: MosaicGrid): Quali
   };
 }
 
-/** The words are left out of mosaic tiles: they'd repeat in every one. */
-export const withoutText = (look: Look): Look => ({
-  ...look,
-  text: { ...look.text, enabled: false },
-});
-
-/** Draws one look per tile, row by row, and joins them into one PNG of the quality's size. */
+/**
+ * Draws one look per tile, row by row, and joins them into one PNG of the quality's size.
+ * With `joined`, the tiles are one picture instead: that look's backdrop runs across the whole mosaic, and every tile's light
+ * is screened over it.
+ */
 export async function renderMosaicPng(
   looks: Look[],
   grid: MosaicGrid,
   quality: Quality,
   onProgress: (progress: number) => void,
+  joined?: Look,
 ): Promise<Blob> {
   const tile = tileQuality(quality, grid);
   const canvas = document.createElement("canvas");
@@ -114,13 +123,21 @@ export async function renderMosaicPng(
   canvas.height = tile.height * grid.rows;
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
   const count = grid.cols * grid.rows;
+  if (joined) drawBackdrop(ctx, canvas.width, canvas.height, joined.backdrop);
   for (let i = 0; i < count; i++) {
     const look = looks[i];
     if (!look) continue;
-    const drawn = await renderLookCanvas(withoutText(look), tile, (done) =>
-      onProgress((i + done) / count),
-    );
-    ctx.drawImage(drawn, (i % grid.cols) * tile.width, Math.floor(i / grid.cols) * tile.height);
+    const progress = (done: number) => onProgress((i + done) / count);
+    const x = (i % grid.cols) * tile.width;
+    const y = Math.floor(i / grid.cols) * tile.height;
+    if (joined) {
+      const light = await renderLightCanvas(look.recipe, tile, progress);
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(light, x, y);
+      ctx.globalCompositeOperation = "source-over";
+    } else {
+      ctx.drawImage(await renderLookCanvas(look, tile, progress), x, y);
+    }
   }
   return toPng(canvas);
 }
